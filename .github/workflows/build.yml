@@ -1,0 +1,35 @@
+name: Build VSIX
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Add MSBuild to PATH
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup NuGet
+        uses: nuget/setup-nuget@v2
+
+      - name: Restore NuGet packages
+        run: nuget restore DummyVsix.sln
+
+      - name: Build VSIX
+        run: msbuild DummyVsix.sln /p:Configuration=Release /p:DeployExtension=false /v:minimal
+
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DummyVsix
+          path: '**/bin/Release/*.vsix'
+          if-no-files-found: error
