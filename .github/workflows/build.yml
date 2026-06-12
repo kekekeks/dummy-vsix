@@ -9,7 +9,10 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    # Pinned to windows-2022 (Visual Studio 2022 / v17) so the VSSDK tooling,
+    # SDK and vsixmanifest schema all line up. windows-latest now redirects to
+    # VS 2026, whose manifest schema requires fields the v17 manifest lacks.
+    runs-on: windows-2022
 
     steps:
       - name: Checkout
